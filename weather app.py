@@ -9,11 +9,17 @@ def get_weather(city):
     }
 
     try:
-        response = requests.get(BASE_URL, params=params)
+        response = requests.get(BASE_URL, params=params, timeout=10)
         data = response.json()
 
-        if response.status_code != 200:
+        if response.status_code == 404:
             print("❌ City not found")
+            return
+        if response.status_code == 401:
+            print("❌ The API key is wrong or not active yet. Check config.py")
+            return
+        if response.status_code != 200:
+            print(f"❌ The weather service returned an error ({response.status_code}). Try again later")
             return
 
         print(f"\n🌤 Weather in {city}")
